@@ -55,6 +55,7 @@ export default async function SpacePage({
     url: `${SITE_URL}/spaces/${space.slug}`,
     address: {
       "@type": "PostalAddress",
+      ...(space.address && /^\d/.test(space.address) ? { streetAddress: space.address.split(",")[0] } : {}),
       addressLocality: space.city,
       addressRegion: space.state,
       addressCountry: "US",

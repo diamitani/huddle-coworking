@@ -93,9 +93,16 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-warm-400">
-            &copy; {new Date().getFullYear()} Huddle. All rights reserved.
-          </p>
+          <div className="text-sm text-warm-400">
+            <p>&copy; {new Date().getFullYear()} Huddle. All rights reserved.</p>
+            <p className="text-xs mt-1">
+              Some listing data &copy;{" "}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
+                OpenStreetMap contributors
+              </a>
+              , available under the Open Database License.
+            </p>
+          </div>
           <div className="flex items-center gap-2 text-xs text-warm-400">
             <span className="inline-block w-2 h-2 rounded-full bg-green-400 animate-pulse" />
             <span className="font-mono">System Operational</span>

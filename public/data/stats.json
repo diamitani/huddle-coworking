@@ -1,131 +1,139 @@
 {
- "totalSpaces": 1000,
- "totalCities": 482,
+ "totalSpaces": 4526,
+ "totalCities": 1228,
  "topStates": {
-  "FL": 147,
-  "CO": 98,
-  "PA": 65,
-  "GA": 59,
-  "MA": 58,
-  "IL": 56,
-  "OH": 40,
-  "CA": 39,
-  "AZ": 38,
-  "MO": 34,
-  "MN": 32,
-  "MI": 30,
-  "NV": 29,
-  "CT": 28,
-  "NY": 20,
-  "OR": 20,
-  "LA": 18,
-  "TX": 15,
-  "WA": 14,
-  "OK": 12,
-  "NC": 11,
-  "ME": 10,
-  "SC": 10,
-  "KY": 10,
-  "AL": 10,
-  "HI": 9,
-  "NJ": 9,
-  "IA": 8,
-  "WI": 8,
-  "MT": 8,
-  "NM": 7,
-  "KS": 7,
-  "MD": 6,
-  "ID": 6,
-  "IN": 5,
-  "UT": 5,
-  "TN": 5,
-  "VA": 5,
-  "NE": 4,
-  "VT": 2,
-  "NH": 1,
-  "DC": 1,
-  "AR": 1
+  "CA": 529,
+  "FL": 413,
+  "TX": 391,
+  "CO": 206,
+  "NY": 203,
+  "PA": 179,
+  "AZ": 174,
+  "IL": 171,
+  "OH": 153,
+  "NC": 151,
+  "GA": 147,
+  "MA": 134,
+  "WA": 118,
+  "NJ": 104,
+  "NV": 100,
+  "VA": 95,
+  "MO": 91,
+  "MI": 91,
+  "MN": 85,
+  "WI": 83,
+  "TN": 74,
+  "MD": 71,
+  "CT": 69,
+  "IN": 64,
+  "LA": 62,
+  "OK": 60,
+  "OR": 59,
+  "KY": 51,
+  "SC": 43,
+  "NE": 41,
+  "UT": 31,
+  "NM": 30,
+  "KS": 30,
+  "HI": 28,
+  "ID": 28,
+  "AL": 24,
+  "DC": 22,
+  "IA": 21,
+  "MT": 16,
+  "ME": 15,
+  "NH": 12,
+  "AK": 11,
+  "DE": 11,
+  "WY": 9,
+  "AR": 6,
+  "ND": 5,
+  "MS": 4,
+  "VT": 3,
+  "RI": 3,
+  "WV": 3,
+  "SD": 2
  },
  "topCities": [
   {
+   "city": "New York",
+   "count": 81
+  },
+  {
    "city": "Denver",
-   "count": 36
+   "count": 72
   },
   {
    "city": "Chicago",
-   "count": 24
+   "count": 69
   },
   {
    "city": "Atlanta",
-   "count": 21
+   "count": 64
   },
   {
    "city": "Boston",
-   "count": 19
-  },
-  {
-   "city": "Las Vegas",
-   "count": 15
-  },
-  {
-   "city": "Los Angeles",
-   "count": 14
-  },
-  {
-   "city": "Portland",
-   "count": 12
-  },
-  {
-   "city": "Miami",
-   "count": 12
-  },
-  {
-   "city": "Tampa",
-   "count": 12
-  },
-  {
-   "city": "Saint Louis",
-   "count": 11
-  },
-  {
-   "city": "Columbus",
-   "count": 11
-  },
-  {
-   "city": "Naples",
-   "count": 11
-  },
-  {
-   "city": "Orlando",
-   "count": 9
-  },
-  {
-   "city": "New York",
-   "count": 9
-  },
-  {
-   "city": "Oakland",
-   "count": 9
+   "count": 53
   },
   {
    "city": "Phoenix",
-   "count": 9
+   "count": 52
+  },
+  {
+   "city": "Austin",
+   "count": 49
+  },
+  {
+   "city": "Los Angeles",
+   "count": 48
+  },
+  {
+   "city": "Las Vegas",
+   "count": 47
+  },
+  {
+   "city": "Miami",
+   "count": 47
+  },
+  {
+   "city": "Seattle",
+   "count": 47
+  },
+  {
+   "city": "Dallas",
+   "count": 46
+  },
+  {
+   "city": "Portland",
+   "count": 41
+  },
+  {
+   "city": "Charlotte",
+   "count": 41
+  },
+  {
+   "city": "San Francisco",
+   "count": 41
+  },
+  {
+   "city": "Houston",
+   "count": 41
+  },
+  {
+   "city": "San Diego",
+   "count": 41
+  },
+  {
+   "city": "Tampa",
+   "count": 40
   },
   {
    "city": "Philadelphia",
-   "count": 8
+   "count": 39
   },
   {
-   "city": "Tucson",
-   "count": 8
-  },
-  {
-   "city": "Kansas City",
-   "count": 8
-  },
-  {
-   "city": "Saint Paul",
-   "count": 8
+   "city": "Orlando",
+   "count": 37
   }
  ]
 }

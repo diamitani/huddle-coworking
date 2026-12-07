@@ -96,9 +96,21 @@ function PricingSection({ space, onRequestInfo }: { space: Space; onRequestInfo:
       ) : (
         <div className="p-5 rounded-xl bg-warm-50 border border-warm-100 flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
           <div className="flex-1">
-            <div className="font-semibold text-navy-500 text-sm mb-1">Pricing not listed</div>
+            <div className="font-semibold text-navy-500 text-sm mb-1">
+              {space.pricing_url ? "Rates on their website" : "Pricing not listed"}
+            </div>
             <p className="text-xs text-warm-600">
-              This space hasn&apos;t published rates. Ask them directly — it takes 30 seconds.
+              {space.pricing_url ? (
+                <>
+                  This space lists its rates on{" "}
+                  <a href={space.pricing_url} target="_blank" rel="noopener noreferrer" className="text-brand-600 font-medium hover:underline">
+                    its own pricing page
+                  </a>
+                  . Or ask them directly here.
+                </>
+              ) : (
+                "This space hasn\u2019t published rates. Ask them directly — it takes 30 seconds."
+              )}
             </p>
           </div>
           <button
@@ -390,7 +402,41 @@ export default function SpaceDetailClient({ space }: { space: Space }) {
                       </div>
                     </div>
                   )}
-                  {!space.phone && !space.website && (
+                  {space.address && (
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                        <MapPin className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <div className="text-xs text-warm-600">Address</div>
+                        <div className="text-sm font-medium text-navy-500">{space.address}</div>
+                      </div>
+                    </div>
+                  )}
+                  {(() => {
+                    const links = [
+                      { href: space.signup_url, label: "Join / sign up" },
+                      { href: space.tour_url, label: "Book a tour" },
+                      { href: space.events_url, label: "Their events" },
+                    ].filter((l): l is { href: string; label: string } => !!l.href)
+                    if (links.length === 0) return null
+                    return (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {links.map((l) => (
+                          <a
+                            key={l.label}
+                            href={l.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 bg-brand-50 border border-brand-100 px-3 py-1.5 rounded-full hover:bg-brand-100"
+                          >
+                            {l.label} <ArrowRight className="w-3 h-3" />
+                          </a>
+                        ))}
+                      </div>
+                    )
+                  })()}
+                  {!space.phone && !space.website && !space.address && (
                     <p className="text-sm text-warm-600">Contact details aren&apos;t listed for this space yet.</p>
                   )}
                 </div>
@@ -400,7 +446,7 @@ export default function SpaceDetailClient({ space }: { space: Space }) {
                     <p className="text-sm text-navy-500 font-medium mb-1">{space.city}</p>
                     <p className="text-xs text-warm-600 mb-3">{space.state}</p>
                     <a
-                      href={`https://maps.google.com/?q=${encodeURIComponent(space.name + " " + space.city + " " + space.state)}`}
+                      href={`https://maps.google.com/?q=${encodeURIComponent(space.name + " " + (space.address || space.city + " " + space.state))}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-sm text-brand-600 font-medium hover:text-brand-700"
