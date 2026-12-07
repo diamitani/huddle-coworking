@@ -65,6 +65,11 @@ export interface Space {
   events?: SpaceEvent[] // public, sourced events only (HUDDLE track)
   programs?: SpaceProgram[] // public, sourced programs only (COLLABORATE track)
   services?: string[] // sourced service keys only
+  // --- links read from the space's own website (Dec 2026 research sheet) ---
+  signup_url?: string | null // join / sign-up page
+  tour_url?: string | null // book-a-tour page
+  pricing_url?: string | null // their own pricing page
+  events_url?: string | null // their own events page
 }
 
 export interface FeaturedTier {

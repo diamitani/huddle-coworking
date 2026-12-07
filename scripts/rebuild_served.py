@@ -729,6 +729,9 @@ def make_slug(name, city, taken):
 # idempotent no matter which shape directory.json currently has.
 # ---------------------------------------------------------------------------
 
+LINK_KEYS = ("signup_url", "tour_url", "pricing_url", "events_url")
+
+
 def to_internal(rec):
     """Map a served record (either shape) to the internal pipeline shape."""
     r = dict(rec)
@@ -758,6 +761,9 @@ def to_internal(rec):
     out["events"] = r.get("events") or []
     out["programs"] = r.get("programs") or []
     out["services"] = r.get("services") or []
+    # link fields added by scripts/merge_sheet.py (Dec 2026): carried through
+    for k in LINK_KEYS:
+        out[k] = r.get(k) or ""
     return out
 
 
@@ -799,6 +805,7 @@ def to_public(r):
         "events": r.get("events") or [],
         "programs": r.get("programs") or [],
         "services": r.get("services") or [],
+        **{k: (r.get(k) or None) for k in LINK_KEYS},
     }
 
 
