@@ -34,7 +34,7 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
         <Footer />
         <Analytics />
-              <script defer src="https://command-center-artispreneur2.vercel.app/beacon.js" data-site="huddleco"></script>
+              <script defer src="https://diamitani-ops.vercel.app/beacon.js" data-site="huddleco"></script>
     </body>
     </html>
   )
