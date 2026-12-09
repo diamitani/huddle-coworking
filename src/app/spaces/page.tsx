@@ -7,6 +7,7 @@ import { Search, MapPin, Map } from "lucide-react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { cn } from "@/lib/cn"
+import { SegmentedControl } from "@/components/planes/SegmentedControl"
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false })
 
@@ -111,33 +112,20 @@ function SpacesContent() {
           <p className="text-warm-700 mb-5">
             {total.toLocaleString()} coworking spaces across the US
           </p>
-          <div className="flex gap-2 flex-wrap" role="tablist" aria-label="Browse modes">
-            {(
-              [
-                { key: "work", label: "Work", hint: "Find space" },
-                { key: "huddle", label: "Huddle", hint: "Find people" },
-                { key: "collaborate", label: "Collaborate", hint: "Find programs" },
-              ] as const
-            ).map((t) => (
-              <button
-                key={t.key}
-                role="tab"
-                aria-selected={mode === t.key}
-                onClick={() => { setMode(t.key); setPage(1) }}
-                className={cn(
-                  "px-5 py-2.5 rounded-xl text-sm font-semibold transition-all",
-                  mode === t.key
-                    ? "bg-navy-500 text-white shadow-lg"
-                    : "bg-white text-navy-500 border border-warm-200 hover:border-brand-200"
-                )}
-              >
-                {t.label}
-                <span className={cn("ml-1.5 font-normal text-xs", mode === t.key ? "text-white/70" : "text-warm-500")}>
-                  · {t.hint}
-                </span>
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            id="browse-mode"
+            compact={false}
+            className="w-full sm:w-[34rem] max-w-full"
+            options={[
+              { label: "Work", value: "work" },
+              { label: "Huddle", value: "huddle" },
+              { label: "Collaborate", value: "collaborate" },
+            ]}
+            value={mode}
+            onChange={(v: string) => {
+              if (v === "work" || v === "huddle" || v === "collaborate") { setMode(v); setPage(1) }
+            }}
+          />
           {mode !== "work" && (
             <p className="text-xs text-warm-600 mt-3 max-w-2xl">
               {mode === "huddle"
