@@ -3,6 +3,7 @@
 import { notFound, permanentRedirect } from "next/navigation"
 import type { Metadata } from "next"
 import { getSpaces, getSpaceBySlug, SITE_URL } from "@/lib/directory-server"
+import { loadPaidTiers } from "@/lib/paid-tiers"
 import SpaceDetailClient from "./SpaceDetailClient"
 
 export async function generateStaticParams() {
@@ -42,6 +43,7 @@ export default async function SpacePage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
+  await loadPaidTiers()
   const found = getSpaceBySlug(slug)
   if (!found) notFound()
   // Old slugify(name) URLs redirect permanently to the stored canonical slug.

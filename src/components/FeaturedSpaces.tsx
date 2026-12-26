@@ -4,8 +4,10 @@
 import Link from "next/link"
 import { ArrowRight, MapPin, Sparkles, Megaphone } from "lucide-react"
 import { getFeaturedSpaces } from "@/lib/directory-server"
+import { loadPaidTiers } from "@/lib/paid-tiers"
 
-export default function FeaturedSpaces() {
+export default async function FeaturedSpaces() {
+  await loadPaidTiers()
   const spaces = getFeaturedSpaces().slice(0, 6)
 
   return (

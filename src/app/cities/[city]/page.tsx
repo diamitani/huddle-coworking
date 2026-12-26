@@ -2,6 +2,7 @@
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { getCities, getSpacesByCity, SITE_URL } from "@/lib/directory-server"
+import { loadPaidTiers } from "@/lib/paid-tiers"
 import CityClient from "./CityClient"
 
 export async function generateStaticParams() {
@@ -35,6 +36,7 @@ export default async function CityPage({
 }) {
   const { city } = await params
   const cityName = decodeURIComponent(city)
+  await loadPaidTiers()
   const spaces = getSpacesByCity(cityName)
   if (spaces.length === 0) notFound()
 

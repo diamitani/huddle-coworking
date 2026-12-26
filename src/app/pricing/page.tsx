@@ -1,9 +1,9 @@
 // /pricing — plans for space owners. Featured $49/mo, Premium $99/mo.
-// Online checkout is gated on Stripe activation (Patrick's tap): the CTA
-// opens a waitlist modal that stores the request durably. No fake checkout.
+// The CTA picks a listing and opens Stripe Checkout. Until STRIPE_SECRET_KEY
+// is set, the same form falls back to the durable waitlist. No fake checkout.
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Check, ArrowRight, Sparkles, X, BadgeCheck } from "lucide-react"
 import Link from "next/link"
 import { cn } from "@/lib/cn"
@@ -65,15 +65,73 @@ const plans: Plan[] = [
   },
 ]
 
-function WaitlistModal({ plan, onClose }: { plan: Plan; onClose: () => void }) {
+interface PickedSpace {
+  slug: string
+  name: string
+  city: string
+  state: string
+}
+
+// Picks the listing, then sends the owner to Stripe Checkout. If online
+// checkout isn't switched on yet, the same form saves a waitlist request
+// (stored durably) so no interested owner is lost.
+function UpgradeModal({
+  plan,
+  initialSpace,
+  onClose,
+}: {
+  plan: Plan
+  initialSpace: PickedSpace | null
+  onClose: () => void
+}) {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
-  const [spaceName, setSpaceName] = useState("")
-  const [done, setDone] = useState(false)
+  const [space, setSpace] = useState<PickedSpace | null>(initialSpace)
+  const [query, setQuery] = useState("")
+  const [results, setResults] = useState<PickedSpace[]>([])
+  const [waitlisted, setWaitlisted] = useState(false)
   const [error, setError] = useState("")
   const [sending, setSending] = useState(false)
 
+  useEffect(() => {
+    if (space || query.trim().length < 2) return
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/spaces?q=${encodeURIComponent(query.trim())}&limit=8&sort=name`)
+        const data = await res.json()
+        setResults(
+          (data.results || []).map((r: PickedSpace) => ({ slug: r.slug, name: r.name, city: r.city, state: r.state }))
+        )
+      } catch {
+        setResults([])
+      }
+    }, 250)
+    return () => clearTimeout(t)
+  }, [query, space])
+
+  const joinWaitlist = async () => {
+    const res = await fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kind: "featured_waitlist",
+        tier: plan.tier,
+        name: name.trim(),
+        email: email.trim(),
+        space_name: space ? `${space.name} (${space.slug})` : "",
+        company_website: "",
+      }),
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || "Failed to join waitlist")
+    setWaitlisted(true)
+  }
+
   const submit = async () => {
+    if (!space) {
+      setError("Please find and pick your space.")
+      return
+    }
     if (!name.trim() || !email.trim()) {
       setError("Please add your name and email.")
       return
@@ -81,21 +139,21 @@ function WaitlistModal({ plan, onClose }: { plan: Plan; onClose: () => void }) {
     setSending(true)
     setError("")
     try {
-      const res = await fetch("/api/leads", {
+      const res = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          kind: "featured_waitlist",
-          tier: plan.tier,
-          name: name.trim(),
-          email: email.trim(),
-          space_name: spaceName.trim(),
-          company_website: "",
-        }),
+        body: JSON.stringify({ tier: plan.tier, space_slug: space.slug, email: email.trim() }),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || "Failed to join waitlist")
-      setDone(true)
+      if (res.ok && data.url) {
+        window.location.href = data.url
+        return
+      }
+      if (data.fallback === "waitlist") {
+        await joinWaitlist()
+        return
+      }
+      throw new Error(data.error || "Couldn't start checkout.")
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -110,7 +168,7 @@ function WaitlistModal({ plan, onClose }: { plan: Plan; onClose: () => void }) {
         <button onClick={onClose} className="absolute top-4 right-4 p-2 hover:bg-warm-100 rounded-xl" aria-label="Close">
           <X className="w-5 h-5" />
         </button>
-        {done ? (
+        {waitlisted ? (
           <div className="text-center py-6">
             <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
               <Check className="w-8 h-8 text-green-600" />
@@ -126,13 +184,51 @@ function WaitlistModal({ plan, onClose }: { plan: Plan; onClose: () => void }) {
               {plan.name} — ${plan.price}/mo
             </h3>
             <p className="text-sm text-warm-600 mb-6">
-              Online checkout is opening soon. Join the waitlist and we&apos;ll notify you
-              the moment you can activate {plan.name} for your space.
+              Pick your space, then pay securely with Stripe. Cancel any time.
             </p>
             {error && (
               <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm mb-4">{error}</div>
             )}
             <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-warm-700 mb-1.5">Your Space</label>
+                {space ? (
+                  <div className="flex items-center justify-between rounded-xl border border-brand-500 bg-brand-50 px-4 py-2.5 text-sm text-navy-500">
+                    <span>
+                      {space.name} <span className="text-warm-600">· {space.city}, {space.state}</span>
+                    </span>
+                    <button onClick={() => setSpace(null)} className="text-xs text-brand-600 font-medium">
+                      Change
+                    </button>
+                  </div>
+                ) : (
+                  <div className="relative">
+                    <input
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      className="w-full rounded-xl border border-warm-200 px-4 py-2.5 text-sm text-navy-500"
+                      placeholder="Search your space by name or city"
+                    />
+                    {!space && query.trim().length >= 2 && results.length > 0 && (
+                      <ul className="absolute z-10 mt-1 w-full max-h-60 overflow-auto rounded-xl border border-warm-200 bg-white shadow-lg">
+                        {results.map((r) => (
+                          <li key={r.slug}>
+                            <button
+                              onClick={() => setSpace(r)}
+                              className="w-full text-left px-4 py-2.5 text-sm text-navy-500 hover:bg-warm-50"
+                            >
+                              {r.name} <span className="text-warm-600">· {r.city}, {r.state}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <p className="text-xs text-warm-500 mt-1.5">
+                      Not listed yet? <Link href="/list-your-space" className="text-brand-600">Add your space free</Link>.
+                    </p>
+                  </div>
+                )}
+              </div>
               <div>
                 <label className="block text-xs font-semibold text-warm-700 mb-1.5">Your Name</label>
                 <input value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border border-warm-200 px-4 py-2.5 text-sm text-navy-500" placeholder="Jane Doe" />
@@ -141,18 +237,14 @@ function WaitlistModal({ plan, onClose }: { plan: Plan; onClose: () => void }) {
                 <label className="block text-xs font-semibold text-warm-700 mb-1.5">Email</label>
                 <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-xl border border-warm-200 px-4 py-2.5 text-sm text-navy-500" placeholder="jane@yourspace.com" />
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-warm-700 mb-1.5">Space Name (optional)</label>
-                <input value={spaceName} onChange={(e) => setSpaceName(e.target.value)} className="w-full rounded-xl border border-warm-200 px-4 py-2.5 text-sm text-navy-500" placeholder="Your coworking space" />
-              </div>
               <button
                 onClick={submit}
                 disabled={sending}
                 className="w-full bg-brand-500 text-white rounded-xl py-3.5 font-semibold hover:bg-brand-600 transition-all disabled:opacity-50"
               >
-                {sending ? "Joining..." : "Notify Me"}
+                {sending ? "Opening checkout..." : `Continue to payment`}
               </button>
-              <p className="text-xs text-warm-500 text-center">No payment taken today.</p>
+              <p className="text-xs text-warm-500 text-center">Secure checkout by Stripe. Billed monthly.</p>
             </div>
           </>
         )}
@@ -163,6 +255,20 @@ function WaitlistModal({ plan, onClose }: { plan: Plan; onClose: () => void }) {
 
 export default function PricingPage() {
   const [waitlistPlan, setWaitlistPlan] = useState<Plan | null>(null)
+  const [initialSpace, setInitialSpace] = useState<PickedSpace | null>(null)
+
+  // /pricing?space=<slug> (from a listing's "Get Featured" button) pre-picks
+  // that listing in the checkout form.
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("space")
+    if (!slug) return
+    fetch(`/api/spaces/${encodeURIComponent(slug)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s) => {
+        if (s?.slug) setInitialSpace({ slug: s.slug, name: s.name, city: s.city, state: s.state })
+      })
+      .catch(() => {})
+  }, [])
 
   return (
     <div className="min-h-screen pt-24 pb-20 bg-warm-100">
@@ -245,9 +351,9 @@ export default function PricingPage() {
         <div className="mt-10 max-w-5xl mx-auto flex items-start gap-3 p-4 rounded-xl bg-white border border-warm-200">
           <BadgeCheck className="w-5 h-5 text-brand-600 shrink-0 mt-0.5" />
           <p className="text-sm text-warm-700">
-            <strong className="text-navy-500">Checkout opening soon.</strong> Paid plans are
-            announced here first — join the waitlist on any plan and we&apos;ll email you the
-            moment online checkout goes live. No payment is taken today.
+            <strong className="text-navy-500">Month to month, cancel any time.</strong> Upgrades
+            apply to one listing and show up within minutes of payment. Free listings stay free
+            forever.
           </p>
         </div>
 
@@ -273,7 +379,7 @@ export default function PricingPage() {
       </div>
 
       {waitlistPlan && (
-        <WaitlistModal plan={waitlistPlan} onClose={() => setWaitlistPlan(null)} />
+        <UpgradeModal plan={waitlistPlan} initialSpace={initialSpace} onClose={() => setWaitlistPlan(null)} />
       )}
     </div>
   )

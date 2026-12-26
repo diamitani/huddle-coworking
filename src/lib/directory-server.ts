@@ -18,6 +18,18 @@ const FEATURED_PATH = join(process.cwd(), "public", "data", "featured.json")
 
 let _spaces: Space[] | null = null
 let _featured: Record<string, "featured" | "premium"> | null = null
+// Paid upgrades from Stripe (see paid-tiers.ts). Wins over featured.json.
+let _paidOverrides: Record<string, "featured" | "premium"> = {}
+
+/** Called by loadPaidTiers() after it reads active paid listings. */
+export function setPaidTierOverrides(map: Record<string, "featured" | "premium">): void {
+  const same =
+    Object.keys(map).length === Object.keys(_paidOverrides).length &&
+    Object.entries(map).every(([k, v]) => _paidOverrides[k] === v)
+  if (same) return
+  _paidOverrides = { ...map }
+  _spaces = null
+}
 
 function getFeaturedMap(): Record<string, "featured" | "premium"> {
   if (!_featured) {
@@ -39,11 +51,13 @@ export function getSpaces(): Space[] {
     _spaces = raw.map((s) => {
       const slug = s.slug || slugifyName(`${s.name}-${s.city}`)
       const mapTier = featuredMap[slug]
+      const paidTier = _paidOverrides[slug]
       return {
         ...s,
         slug,
         phone: s.phone || "",
-        featured_tier: s.featured_tier && s.featured_tier !== "none" ? s.featured_tier : mapTier || "none",
+        featured_tier:
+          paidTier || (s.featured_tier && s.featured_tier !== "none" ? s.featured_tier : mapTier || "none"),
       }
     })
   }

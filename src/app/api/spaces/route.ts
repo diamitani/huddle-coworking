@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getSpaces, type Space } from "@/lib/directory-server"
+import { loadPaidTiers } from "@/lib/paid-tiers"
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
@@ -12,6 +13,7 @@ export async function GET(req: NextRequest) {
   const page = parseInt(searchParams.get("page") || "1")
   const limit = parseInt(searchParams.get("limit") || "30")
 
+  await loadPaidTiers()
   let data: Space[] = [...getSpaces()]
 
   // Track lenses: HUDDLE = find people (events / event space),
