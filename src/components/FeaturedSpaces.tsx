@@ -6,7 +6,7 @@ import { ArrowRight, MapPin, Sparkles, Megaphone } from "lucide-react"
 import { getFeaturedSpaces } from "@/lib/directory-server"
 
 export default function FeaturedSpaces() {
-  const spaces = getFeaturedSpaces().slice(0, 6)
+  const spaces = getFeaturedSpaces()
 
   return (
     <section className="py-20 sm:py-28 bg-warm-100">

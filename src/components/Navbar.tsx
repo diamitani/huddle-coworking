@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
 import { Menu, X, Search, MapPin, LayoutDashboard } from "lucide-react"
 import { cn } from "@/lib/cn"
@@ -13,11 +13,16 @@ const navLinks = [
   { href: "/list-your-space", label: "List Your Space" },
 ]
 
+// Pages with a light background at the top need the solid bar before any scroll.
+const lightTopPages = ["/pricing", "/cities", "/spaces", "/saved"]
+
 interface AuthUser { sub: string; email: string; name: string }
 
 export default function Navbar() {
   const router = useRouter()
+  const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
+  const solid = scrolled || lightTopPages.includes(pathname)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [user, setUser] = useState<AuthUser | null>(null)
 
@@ -44,7 +49,7 @@ export default function Navbar() {
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
-        scrolled
+        solid
           ? "bg-white/80 backdrop-blur-xl border-b border-warm-200 shadow-sm"
           : "bg-transparent"
       )}
@@ -57,7 +62,7 @@ export default function Navbar() {
             </div>
             <span className={cn(
               "text-xl font-heading font-bold tracking-tight transition-colors",
-              scrolled ? "text-navy-500" : "text-white"
+              solid ? "text-navy-500" : "text-white"
             )}>Huddle</span>
           </Link>
 
@@ -68,7 +73,7 @@ export default function Navbar() {
                 href={link.href}
                 className={cn(
                   "px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200",
-                  scrolled
+                  solid
                     ? "text-navy-500/70 hover:text-navy-500 hover:bg-warm-100"
                     : "text-white/80 hover:text-white hover:bg-white/10"
                 )}
@@ -83,7 +88,7 @@ export default function Navbar() {
               href="/spaces"
               className={cn(
                 "hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                scrolled
+                solid
                   ? "bg-brand-500 text-white hover:bg-brand-600"
                   : "bg-white/15 text-white hover:bg-white/25 backdrop-blur-sm"
               )}
@@ -98,7 +103,7 @@ export default function Navbar() {
                   href="/dashboard"
                   className={cn(
                     "flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all",
-                    scrolled
+                    solid
                       ? "text-brand-600 bg-brand-50 hover:bg-brand-100"
                       : "text-white bg-white/15 hover:bg-white/25 backdrop-blur-sm"
                   )}
@@ -110,7 +115,7 @@ export default function Navbar() {
                   onClick={handleLogout}
                   className={cn(
                     "p-2 rounded-lg transition-all text-xs font-medium",
-                    scrolled
+                    solid
                       ? "text-warm-500 hover:text-navy-500 hover:bg-warm-100"
                       : "text-white/70 hover:text-white hover:bg-white/10"
                   )}
@@ -125,7 +130,7 @@ export default function Navbar() {
                 href="/login"
                 className={cn(
                   "hidden sm:inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                  scrolled
+                  solid
                     ? "text-navy-500 hover:bg-warm-100"
                     : "text-white hover:bg-white/10"
                 )}
@@ -138,7 +143,7 @@ export default function Navbar() {
               onClick={() => setMobileOpen(!mobileOpen)}
               className={cn(
                 "md:hidden p-2 rounded-lg transition-all",
-                scrolled
+                solid
                   ? "text-navy-500 hover:bg-warm-100"
                   : "text-white hover:bg-white/10"
               )}

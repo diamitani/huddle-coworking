@@ -44,7 +44,7 @@ const plans: Plan[] = [
       "Everything in Free Listing",
       "Featured badge on your listing",
       "Top placement in search results",
-      "Homepage spotlight rotation",
+      "Listed in the homepage Featured Spaces section",
       "Priority placement on your city page",
     ],
     cta: "Choose Featured",
