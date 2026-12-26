@@ -11,7 +11,7 @@ const faqs = [
   },
   {
     q: "How do I request a tour or ask about pricing?",
-    a: "Open any space and click 'Request a Tour'. Pick what you want to ask about — tours, membership, pricing, or events — and your inquiry goes directly to the space. They'll reply to your email.",
+    a: "Open any space and click 'Request a Tour'. Pick what you want to ask about — tours, membership, pricing, or events — and your request is received by Huddle. It is not sent to the space automatically, so for anything urgent, contact the space through its website.",
   },
   {
     q: "Do I need an account?",
@@ -35,7 +35,7 @@ const faqs = [
   },
   {
     q: "How is Huddle different from other coworking directories?",
-    a: "We focus on accuracy over scale: every listing is checked against real sources, pricing is transparent about where it comes from, and you contact spaces directly with no middleman and no account walls.",
+    a: "We focus on accuracy over scale: every listing is checked against real sources, pricing is transparent about where it comes from, and there are no account walls.",
   },
   {
     q: "How do I report an incorrect listing?",

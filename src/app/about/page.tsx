@@ -51,7 +51,7 @@ export default function AboutPage() {
                 Finding a great coworking space shouldn&apos;t be hard — and pricing shouldn&apos;t
                 be a mystery. Huddle lists real spaces with real details: published rates where
                 they exist, an honest &ldquo;pricing not listed&rdquo; state where they don&apos;t,
-                and a direct line to every space. No account needed to request a tour.
+                and a simple way to ask about any space. No account needed to request a tour.
               </p>
               <p className="text-warm-600 leading-relaxed">
                 For space operators, Huddle is a growth channel: claim your listing, publish

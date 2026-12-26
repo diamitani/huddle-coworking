@@ -106,10 +106,10 @@ function PricingSection({ space, onRequestInfo }: { space: Space; onRequestInfo:
                   <a href={space.pricing_url} target="_blank" rel="noopener noreferrer" className="text-brand-600 font-medium hover:underline">
                     its own pricing page
                   </a>
-                  . Or ask them directly here.
+                  . Or send a request here.
                 </>
               ) : (
-                "This space hasn\u2019t published rates. Ask them directly — it takes 30 seconds."
+                "This space hasn\u2019t published rates. Send Huddle a request. It takes 30 seconds."
               )}
             </p>
           </div>
@@ -525,7 +525,7 @@ export default function SpaceDetailClient({ space }: { space: Space }) {
                 <div className="mt-5 pt-5 border-t border-warm-200 space-y-2.5">
                   {[
                     "Free to contact — no account needed",
-                    "Your inquiry goes straight to the space",
+                    "Your request is received by Huddle",
                     "Compare spaces across the US",
                   ].map((perk) => (
                     <div key={perk} className="flex items-center gap-2.5 text-sm text-warm-700">
@@ -576,7 +576,7 @@ export default function SpaceDetailClient({ space }: { space: Space }) {
                     <div className="text-sm text-warm-600">{space.city}, {space.state}</div>
                   </div>
                   <p className="text-sm text-warm-700">
-                    No account needed — your inquiry goes directly to the space.
+                    No account needed. Your request goes to Huddle and is not sent to the space automatically.
                   </p>
                   <div className="space-y-3">
                     {INQUIRY_TYPES.map((option) => (
@@ -670,7 +670,7 @@ export default function SpaceDetailClient({ space }: { space: Space }) {
                   <h3 className="text-lg font-heading font-semibold text-navy-500 mb-1">Inquiry Sent!</h3>
                   <p className="text-sm text-warm-600">
                     Your {INQUIRY_TYPES.find((t) => t.value === inquiryType)?.label.toLowerCase()} request
-                    was sent for <strong>{space.name}</strong>. The space will reply to <strong>{email}</strong> directly.
+                    for <strong>{space.name}</strong> was received by Huddle with your email, <strong>{email}</strong>.
                   </p>
                   <button
                     onClick={() => setShowInquiry(false)}

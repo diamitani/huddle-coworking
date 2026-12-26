@@ -80,9 +80,9 @@ export default function HeroSection() {
 
           <p className="text-lg sm:text-xl text-white/70 max-w-xl leading-relaxed mb-8">
             {stats.totalSpaces ? (
-              <>Discover {stats.totalSpaces.toLocaleString()} coworking spaces across {stats.totalCities} US cities. Compare amenities, locations, and contact spaces directly.</>
+              <>Discover {stats.totalSpaces.toLocaleString()} coworking spaces across {stats.totalCities} US cities. Compare amenities and locations.</>
             ) : (
-              <>Discover coworking spaces across the US. Compare amenities, locations, and contact spaces directly.</>
+              <>Discover coworking spaces across the US. Compare amenities and locations.</>
             )}
           </p>
 

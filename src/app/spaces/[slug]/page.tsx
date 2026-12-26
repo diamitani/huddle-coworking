@@ -22,7 +22,7 @@ export async function generateMetadata({
   const title = `${s.name} — Coworking Space in ${s.city}, ${s.state} | Huddle`
   const description =
     s.description ||
-    `${s.name} is a coworking space in ${s.city}, ${s.state}. Request a tour or contact them directly on Huddle.`
+    `${s.name} is a coworking space in ${s.city}, ${s.state}. Request a tour on Huddle.`
   const canonical = `${SITE_URL}/spaces/${s.slug}`
   return {
     title,
