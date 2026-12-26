@@ -57,7 +57,7 @@ export default function Footer() {
               <span className="text-xl font-heading font-bold">Huddle</span>
             </Link>
             <p className="text-warm-300 text-sm leading-relaxed max-w-sm mb-6">
-              Find and compare real coworking spaces across the US. Request tours and contact spaces directly — no account needed.
+              Find and compare real coworking spaces across the US. Request tours. No account needed.
             </p>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2 text-sm text-warm-300">

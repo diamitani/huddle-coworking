@@ -19,8 +19,8 @@ const steps = [
   },
   {
     icon: Calendar,
-    title: "Apply & Book",
-    description: "Apply for membership, book a day pass, reserve a meeting room, or schedule a tour — all directly through the platform.",
+    title: "Send a Request",
+    description: "Send a tour, membership or event request without an account.",
     color: "bg-navy-50 text-navy-500",
   },
 ]

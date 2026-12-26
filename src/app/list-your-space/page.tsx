@@ -17,7 +17,7 @@ const benefits = [
   {
     icon: TrendingUp,
     title: "Fill Your Space",
-    description: "Receive tour requests and membership inquiries directly — no middleman, no commission.",
+    description: "Seekers can send tour requests and membership inquiries through Huddle. No commission.",
   },
   {
     icon: Building2,

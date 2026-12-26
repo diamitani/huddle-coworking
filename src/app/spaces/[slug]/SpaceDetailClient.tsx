@@ -106,10 +106,10 @@ function PricingSection({ space, onRequestInfo }: { space: Space; onRequestInfo:
                   <a href={space.pricing_url} target="_blank" rel="noopener noreferrer" className="text-brand-600 font-medium hover:underline">
                     its own pricing page
                   </a>
-                  . Or ask them directly here.
+                  . Or send a request here.
                 </>
               ) : (
-                "This space hasn\u2019t published rates. Ask them directly — it takes 30 seconds."
+                "This space hasn\u2019t published rates. Send Huddle a request. It takes 30 seconds."
               )}
             </p>
           </div>

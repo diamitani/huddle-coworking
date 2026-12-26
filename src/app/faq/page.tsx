@@ -35,7 +35,7 @@ const faqs = [
   },
   {
     q: "How is Huddle different from other coworking directories?",
-    a: "We focus on accuracy over scale: every listing is checked against real sources, pricing is transparent about where it comes from, and you contact spaces directly with no middleman and no account walls.",
+    a: "We focus on accuracy over scale: every listing is checked against real sources, pricing is transparent about where it comes from, and there are no account walls.",
   },
   {
     q: "How do I report an incorrect listing?",
