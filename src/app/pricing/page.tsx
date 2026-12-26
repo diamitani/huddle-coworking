@@ -1,6 +1,6 @@
 // /pricing — plans for space owners. Featured $49/mo, Premium $99/mo.
-// Online checkout is gated on Stripe activation (Patrick's tap): the CTA
-// opens a waitlist modal that stores the request durably. No fake checkout.
+// Featured checks out through a Stripe Payment Link (30-day free trial).
+// Premium has no checkout yet: its CTA opens the waitlist modal.
 "use client"
 
 import { useState } from "react"
@@ -16,6 +16,8 @@ interface Plan {
   features: string[]
   cta: string
   popular: boolean
+  checkoutUrl?: string
+  priceNote?: string
 }
 
 const plans: Plan[] = [
@@ -47,6 +49,8 @@ const plans: Plan[] = [
     ],
     cta: "Choose Featured",
     popular: true,
+    checkoutUrl: "https://buy.stripe.com/00w8wQfkcboU1LOc1wbEA05",
+    priceNote: "30 days free, then $49/month",
   },
   {
     name: "Premium",
@@ -207,6 +211,7 @@ export default function PricingPage() {
                   </span>
                   {plan.price > 0 && <span className="text-sm text-warm-600">/mo</span>}
                 </div>
+                {plan.priceNote && <p className="text-xs text-warm-600 mt-1">{plan.priceNote}</p>}
               </div>
               <ul className="space-y-3 mb-8">
                 {plan.features.map((feature) => (
@@ -225,6 +230,13 @@ export default function PricingPage() {
                 >
                   {plan.cta}
                 </Link>
+              ) : plan.checkoutUrl ? (
+                <a
+                  href={plan.checkoutUrl}
+                  className="block text-center w-full rounded-xl py-3.5 text-sm font-semibold transition-all bg-brand-500 text-white hover:bg-brand-600 shadow-lg shadow-brand-200"
+                >
+                  {plan.cta}
+                </a>
               ) : (
                 <button
                   onClick={() => setWaitlistPlan(plan)}
@@ -245,9 +257,10 @@ export default function PricingPage() {
         <div className="mt-10 max-w-5xl mx-auto flex items-start gap-3 p-4 rounded-xl bg-white border border-warm-200">
           <BadgeCheck className="w-5 h-5 text-brand-600 shrink-0 mt-0.5" />
           <p className="text-sm text-warm-700">
-            <strong className="text-navy-500">Checkout opening soon.</strong> Paid plans are
-            announced here first — join the waitlist on any plan and we&apos;ll email you the
-            moment online checkout goes live. No payment is taken today.
+            <strong className="text-navy-500">Featured checkout is open.</strong> 30 days free, then
+            $49/month. To cancel, email{" "}
+            <a href="mailto:pat@salesgency.com" className="underline">pat@salesgency.com</a>. Premium is
+            opening soon: join the waitlist and no payment is taken today.
           </p>
         </div>
 
