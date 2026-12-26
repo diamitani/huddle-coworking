@@ -18,7 +18,7 @@ export async function generateMetadata({
   const spaces = getSpacesByCity(cityName)
   if (spaces.length === 0) return { title: "City not found — Huddle" }
   const title = `Coworking Spaces in ${cityName} — Compare & Tour | Huddle`
-  const description = `Browse ${spaces.length} coworking spaces in ${cityName}. Request tours, compare amenities, and contact spaces directly — no account needed.`
+  const description = `Browse ${spaces.length} coworking spaces in ${cityName}. Request tours and compare amenities. No account needed.`
   const canonical = `${SITE_URL}/cities/${encodeURIComponent(cityName)}`
   return {
     title,

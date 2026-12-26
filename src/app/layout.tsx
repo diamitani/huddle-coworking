@@ -10,12 +10,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const count = stats.totalSpaces.toLocaleString()
   return {
     title: "Huddle — Find Coworking Spaces Near You",
-    description: `Browse ${count} coworking spaces across ${stats.totalCities} US cities. Request tours, compare amenities, and contact spaces directly — no account needed.`,
+    description: `Browse ${count} coworking spaces across ${stats.totalCities} US cities. Request tours and compare amenities. No account needed.`,
     keywords: ["coworking", "coworking space", "shared office", "workspace", "remote work", "office rental"],
     metadataBase: new URL(SITE_URL),
     openGraph: {
       title: "Huddle — Find Coworking Spaces Near You",
-      description: `Browse ${count} coworking spaces across ${stats.totalCities} US cities. Request tours and contact spaces directly.`,
+      description: `Browse ${count} coworking spaces across ${stats.totalCities} US cities. Request tours.`,
       type: "website",
       url: SITE_URL,
     },
