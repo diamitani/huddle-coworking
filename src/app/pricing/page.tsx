@@ -29,7 +29,7 @@ const plans: Plan[] = [
     features: [
       "Directory listing with your details",
       "Appear in search & city pages",
-      "Tour-request inquiries forwarded to you",
+      "Tour-request form on your listing",
       "Claim-your-listing verification",
     ],
     cta: "Claim Your Listing",
