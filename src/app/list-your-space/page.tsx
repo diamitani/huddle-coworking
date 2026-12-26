@@ -252,7 +252,7 @@ function ClaimFlow({ preselectedSlug }: { preselectedSlug: string }) {
 
           <div className="pt-2 border-t border-warm-100">
             <div className="text-sm font-semibold text-navy-500 mt-4 mb-1">Your pricing <span className="font-normal text-warm-500">(optional)</span></div>
-            <p className="text-xs text-warm-600 mb-4">Listing your rates helps seekers compare — and pricing questions route straight to you. Rates show as &ldquo;provided by the space&rdquo;.</p>
+            <p className="text-xs text-warm-600 mb-4">Listing your rates helps seekers compare. Rates show as &ldquo;provided by the space&rdquo;.</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
               <Field label="Day Pass $"><input inputMode="numeric" value={price.day_pass} onChange={(e) => setPrice({ ...price, day_pass: e.target.value })} className={inputCls()} placeholder="35" /></Field>
               <Field label="Hot Desk $/mo"><input inputMode="numeric" value={price.hot_desk_monthly} onChange={(e) => setPrice({ ...price, hot_desk_monthly: e.target.value })} className={inputCls()} placeholder="299" /></Field>
