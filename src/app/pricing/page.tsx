@@ -1,6 +1,7 @@
 // /pricing — plans for space owners. Featured $49/mo, Premium $99/mo.
-// The CTA picks a listing and opens Stripe Checkout. Until STRIPE_SECRET_KEY
-// is set, the same form falls back to the durable waitlist. No fake checkout.
+// The Featured and Premium buttons pick a listing and open Stripe Checkout
+// (Featured has a 30-day free trial). Until STRIPE_SECRET_KEY is set,
+// Featured falls back to the Stripe Payment Link and Premium to the waitlist.
 "use client"
 
 import { useEffect, useState } from "react"
@@ -16,6 +17,8 @@ interface Plan {
   features: string[]
   cta: string
   popular: boolean
+  checkoutUrl?: string
+  priceNote?: string
 }
 
 const plans: Plan[] = [
@@ -42,11 +45,13 @@ const plans: Plan[] = [
       "Everything in Free Listing",
       "Featured badge on your listing",
       "Top placement in search results",
-      "Homepage spotlight rotation",
+      "Listed in the homepage Featured Spaces section",
       "Priority placement on your city page",
     ],
     cta: "Choose Featured",
     popular: true,
+    checkoutUrl: "https://buy.stripe.com/00w8wQfkcboU1LOc1wbEA05",
+    priceNote: "30 days free, then $49/month",
   },
   {
     name: "Premium",
@@ -150,6 +155,12 @@ function UpgradeModal({
         return
       }
       if (data.fallback === "waitlist") {
+        // Stripe Checkout isn't switched on yet: use the plan's Payment Link
+        // if it has one, otherwise save a waitlist request.
+        if (plan.checkoutUrl) {
+          window.location.href = plan.checkoutUrl
+          return
+        }
         await joinWaitlist()
         return
       }
@@ -184,7 +195,7 @@ function UpgradeModal({
               {plan.name} — ${plan.price}/mo
             </h3>
             <p className="text-sm text-warm-600 mb-6">
-              Pick your space, then pay securely with Stripe. Cancel any time.
+              Pick your space, then pay securely with Stripe.{plan.priceNote ? ` ${plan.priceNote}.` : ""}
             </p>
             {error && (
               <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm mb-4">{error}</div>
@@ -313,6 +324,7 @@ export default function PricingPage() {
                   </span>
                   {plan.price > 0 && <span className="text-sm text-warm-600">/mo</span>}
                 </div>
+                {plan.priceNote && <p className="text-xs text-warm-600 mt-1">{plan.priceNote}</p>}
               </div>
               <ul className="space-y-3 mb-8">
                 {plan.features.map((feature) => (
@@ -351,9 +363,10 @@ export default function PricingPage() {
         <div className="mt-10 max-w-5xl mx-auto flex items-start gap-3 p-4 rounded-xl bg-white border border-warm-200">
           <BadgeCheck className="w-5 h-5 text-brand-600 shrink-0 mt-0.5" />
           <p className="text-sm text-warm-700">
-            <strong className="text-navy-500">Month to month, cancel any time.</strong> Upgrades
-            apply to one listing and show up within minutes of payment. Free listings stay free
-            forever.
+            <strong className="text-navy-500">Featured: 30 days free, then $49/month.</strong>{" "}
+            Upgrades apply to one listing and show up within minutes. To cancel, email{" "}
+            <a href="mailto:pat@salesgency.com" className="underline">pat@salesgency.com</a>. Free
+            listings stay free.
           </p>
         </div>
 

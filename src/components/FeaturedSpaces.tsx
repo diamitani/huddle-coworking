@@ -8,7 +8,7 @@ import { loadPaidTiers } from "@/lib/paid-tiers"
 
 export default async function FeaturedSpaces() {
   await loadPaidTiers()
-  const spaces = getFeaturedSpaces().slice(0, 6)
+  const spaces = getFeaturedSpaces()
 
   return (
     <section className="py-20 sm:py-28 bg-warm-100">

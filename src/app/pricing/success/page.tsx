@@ -33,9 +33,9 @@ export default async function PricingSuccessPage({
                 {found.space.name} is now {PAID_PLANS[paid.tier].name.replace(" Listing", "")}
               </h1>
               <p className="text-warm-700 text-sm mb-6">
-                Your badge and top placement go live within a few minutes. A receipt is on its way
-                to {paid.customerEmail || "your email"}. You can cancel any time from the link in
-                that receipt.
+                Your badge and top placement go live within a few minutes. Stripe is emailing a confirmation
+                to {paid.customerEmail || "your email"}. To cancel any time, email
+                pat@salesgency.com.
               </p>
               <Link
                 href={`/spaces/${found.space.slug}`}

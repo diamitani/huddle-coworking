@@ -12,15 +12,17 @@ import { SITE_URL } from "./directory"
 
 export type PaidTier = "featured" | "premium"
 
-export const PAID_PLANS: Record<PaidTier, { name: string; priceCents: number; description: string }> = {
+export const PAID_PLANS: Record<PaidTier, { name: string; priceCents: number; trialDays: number; description: string }> = {
   featured: {
     name: "Featured Listing",
     priceCents: 4900,
+    trialDays: 30,
     description: "Featured badge, top placement in search and on your city page, homepage rotation.",
   },
   premium: {
     name: "Premium Listing",
     priceCents: 9900,
+    trialDays: 0,
     description: "Everything in Featured plus the top homepage slot, city-page banner and a quarterly report.",
   },
 }
@@ -78,6 +80,7 @@ export async function createListingCheckout(params: {
   form.set("line_items[0][price_data][product_data][name]", `Huddle ${plan.name}: ${params.spaceName}`.slice(0, 250))
   form.set("line_items[0][price_data][product_data][description]", plan.description)
   form.set("allow_promotion_codes", "true")
+  if (plan.trialDays > 0) form.set("subscription_data[trial_period_days]", String(plan.trialDays))
   // Same metadata on the session and on the subscription, so renewals,
   // failed payments and cancellations can be matched back to the listing.
   for (const prefix of ["metadata", "subscription_data[metadata]"]) {
@@ -117,7 +120,10 @@ export async function getPaidCheckout(sessionId: string): Promise<PaidCheckout |
 export function paidCheckoutFromSession(s: Record<string, unknown>): PaidCheckout | null {
   const meta = (s.metadata || {}) as Record<string, string>
   if (meta.app !== "huddle" || !isPaidTier(meta.tier) || !meta.space_slug) return null
-  if (s.mode !== "subscription" || s.status !== "complete" || s.payment_status !== "paid") return null
+  // A free-trial signup completes with "no_payment_required" (card saved,
+  // first charge after the trial); a straight subscription completes "paid".
+  if (s.mode !== "subscription" || s.status !== "complete") return null
+  if (s.payment_status !== "paid" && s.payment_status !== "no_payment_required") return null
   if (!liveModeAllowed(Boolean(s.livemode))) return null
   const details = (s.customer_details || {}) as Record<string, string>
   return {
