@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata } from "next"
 import "./globals.css"
 import Navbar from "@/components/Navbar"
@@ -35,7 +36,9 @@ export default function RootLayout({
         <Footer />
         <Analytics />
               <script defer src="https://diamitani-ops.vercel.app/beacon.js" data-site="huddleco"></script>
-    </body>
+      <Script src="https://www.googletagmanager.com/gtag/js?id=G-QF2KE5PMNX" strategy="afterInteractive" />
+        <Script id="ga4" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QF2KE5PMNX');`}</Script>
+      </body>
     </html>
   )
 }
