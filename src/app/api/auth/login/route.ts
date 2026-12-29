@@ -27,10 +27,10 @@ export async function POST(request: Request) {
   } catch (err: unknown) {
     const msg = (err as Error)?.message || "Login failed"
     // Translate Cognito error codes to user-friendly messages
-    if (msg.includes("NotAuthorizedException") || msg.includes("Incorrect username or password")) {
+    if (msg.includes("Invalid login credentials")) {
       return NextResponse.json({ error: "Incorrect email or password." }, { status: 401 })
     }
-    if (msg.includes("UserNotConfirmedException")) {
+    if (msg.includes("Email not confirmed")) {
       return NextResponse.json({ error: "Please confirm your email before signing in.", code: "unconfirmed" }, { status: 401 })
     }
     return NextResponse.json({ error: msg }, { status: 401 })

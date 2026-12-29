@@ -1,90 +1,50 @@
-import {
-  CognitoIdentityProviderClient,
-  SignUpCommand,
-  InitiateAuthCommand,
-  GetUserCommand,
-  ConfirmSignUpCommand,
-  type SignUpCommandInput,
-  type InitiateAuthCommandInput,
-} from "@aws-sdk/client-cognito-identity-provider"
+// Email + password accounts on Supabase Auth.
+// The file name and exports are kept from the earlier Cognito version so the
+// API routes stay unchanged. Env vars are deliberately separate from
+// NEXT_PUBLIC_SUPABASE_*, which would also switch lead storage to Supabase.
 import { cookies } from "next/headers"
 
-const REGION = process.env.AWS_REGION || "us-east-2"
-const CLIENT_ID = process.env.COGNITO_CLIENT_ID
-const USER_POOL_ID = process.env.COGNITO_USER_POOL_ID
+const URL_ = process.env.SUPABASE_AUTH_URL
+const KEY = process.env.SUPABASE_AUTH_ANON_KEY
 
-// Auth was never wired to a real Cognito pool (no env vars on Vercel).
-// Fail at request time with a clear message instead of at import time,
-// so the rest of the site builds and serves.
-function requireCognito(): { clientId: string; userPoolId: string } {
-  if (!CLIENT_ID || !USER_POOL_ID) {
-    throw new Error("Cognito is not configured (COGNITO_CLIENT_ID / COGNITO_USER_POOL_ID missing)")
-  }
-  return { clientId: CLIENT_ID, userPoolId: USER_POOL_ID }
+export const isAuthConfigured = () => Boolean(URL_ && KEY)
+
+async function authFetch(path: string, init: { method?: string; body?: unknown; token?: string } = {}) {
+  if (!URL_ || !KEY) throw new Error("Accounts are not configured")
+  const res = await fetch(`${URL_}/auth/v1/${path}`, {
+    method: init.method || "POST",
+    headers: {
+      apikey: KEY,
+      "Content-Type": "application/json",
+      ...(init.token && { Authorization: `Bearer ${init.token}` }),
+    },
+    body: init.body ? JSON.stringify(init.body) : undefined,
+    cache: "no-store",
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.msg || data.error_description || data.message || "Authentication failed")
+  return data
 }
 
-export { USER_POOL_ID }
-
-export const cognitoClient = new CognitoIdentityProviderClient({ region: REGION })
-
 export async function signUp(email: string, password: string, name: string) {
-  const { clientId } = requireCognito()
-  const params: SignUpCommandInput = {
-    ClientId: clientId,
-    Username: email,
-    Password: password,
-    UserAttributes: [
-      { Name: "email", Value: email },
-      { Name: "name", Value: name },
-    ],
-  }
-  const res = await cognitoClient.send(new SignUpCommand(params))
-  return { userSub: res.UserSub, userConfirmed: res.UserConfirmed ?? false }
+  const data = await authFetch("signup", {
+    body: { email, password, data: { name, platform_key: "huddle" } },
+  })
+  return { userSub: data.user?.id || data.id, userConfirmed: Boolean(data.access_token) }
 }
 
 export async function confirmSignUp(email: string, code: string) {
-  const { clientId } = requireCognito()
-  await cognitoClient.send(
-    new ConfirmSignUpCommand({ ClientId: clientId, Username: email, ConfirmationCode: code })
-  )
+  await authFetch("verify", { body: { type: "signup", email, token: code } })
 }
 
 export async function signIn(email: string, password: string) {
-  const { clientId } = requireCognito()
-  const params: InitiateAuthCommandInput = {
-    AuthFlow: "USER_PASSWORD_AUTH",
-    ClientId: clientId,
-    AuthParameters: { USERNAME: email, PASSWORD: password },
-  }
-  const res = await cognitoClient.send(new InitiateAuthCommand(params))
+  const data = await authFetch("token?grant_type=password", { body: { email, password } })
   return {
-    idToken: res.AuthenticationResult?.IdToken,
-    accessToken: res.AuthenticationResult?.AccessToken,
-    refreshToken: res.AuthenticationResult?.RefreshToken,
-    expiresIn: res.AuthenticationResult?.ExpiresIn,
+    idToken: undefined as string | undefined,
+    accessToken: data.access_token as string,
+    refreshToken: data.refresh_token as string,
+    expiresIn: data.expires_in as number,
   }
-}
-
-export async function refreshTokens(refreshToken: string) {
-  const { clientId } = requireCognito()
-  const params: InitiateAuthCommandInput = {
-    AuthFlow: "REFRESH_TOKEN_AUTH",
-    ClientId: clientId,
-    AuthParameters: { REFRESH_TOKEN: refreshToken },
-  }
-  const res = await cognitoClient.send(new InitiateAuthCommand(params))
-  return {
-    idToken: res.AuthenticationResult?.IdToken,
-    accessToken: res.AuthenticationResult?.AccessToken,
-    expiresIn: res.AuthenticationResult?.ExpiresIn,
-  }
-}
-
-export async function getCognitoUser(accessToken: string) {
-  const res = await cognitoClient.send(new GetUserCommand({ AccessToken: accessToken }))
-  const attrs: Record<string, string> = {}
-  res.UserAttributes?.forEach((a) => { if (a.Name && a.Value) attrs[a.Name] = a.Value })
-  return { sub: attrs.sub, email: attrs.email, name: attrs.name || "" }
 }
 
 // Server-side helper: read access_token from cookie and get user
@@ -93,7 +53,8 @@ export async function getCurrentUser() {
     const jar = await cookies()
     const accessToken = jar.get("access_token")?.value
     if (!accessToken) return null
-    return await getCognitoUser(accessToken)
+    const user = await authFetch("user", { method: "GET", token: accessToken })
+    return { sub: user.id as string, email: user.email as string, name: (user.user_metadata?.name as string) || "" }
   } catch {
     return null
   }

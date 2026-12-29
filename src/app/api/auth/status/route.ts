@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server"
+import { isAuthConfigured } from "@/lib/auth-cognito"
 
 export async function GET() {
-  const configured = Boolean(
-    process.env.COGNITO_CLIENT_ID && process.env.COGNITO_USER_POOL_ID
-  )
-  return NextResponse.json({ configured })
+  return NextResponse.json({ configured: isAuthConfigured() })
 }

@@ -16,14 +16,14 @@ export async function POST(request: Request) {
   } catch (err: unknown) {
     console.error("[signup error]", err)
     const msg = (err as Error)?.message || "Signup failed"
-    if (msg.includes("UsernameExistsException")) {
+    if (msg.includes("already registered")) {
       return NextResponse.json({ error: "An account with this email already exists." }, { status: 400 })
     }
     if (msg.includes("InvalidPasswordException")) {
       return NextResponse.json({ error: "Password must be 8+ characters with uppercase, number, and symbol." }, { status: 400 })
     }
-    if (msg.includes("Missing Cognito env vars")) {
-      return NextResponse.json({ error: "Server misconfigured: AWS Cognito not set up" }, { status: 500 })
+    if (msg.includes("not configured")) {
+      return NextResponse.json({ error: "Server misconfigured: accounts not set up" }, { status: 500 })
     }
     return NextResponse.json({ error: msg }, { status: 400 })
   }
