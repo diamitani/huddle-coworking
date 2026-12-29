@@ -466,12 +466,22 @@ export default function SpaceDetailClient({ space }: { space: Space }) {
                   <p className="text-xs text-warm-600">Claim this listing to update details and get featured.</p>
                 </div>
               </div>
-              <Link
-                href={`/list-your-space?claim=${encodeURIComponent(space.slug)}`}
-                className="shrink-0 px-5 py-2.5 rounded-xl border border-warm-200 text-sm font-medium text-navy-500 hover:bg-warm-50 transition-all"
-              >
-                Claim Listing
-              </Link>
+              <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+                <Link
+                  href={`/list-your-space?claim=${encodeURIComponent(space.slug)}`}
+                  className="px-5 py-2.5 rounded-xl border border-warm-200 text-sm font-medium text-navy-500 hover:bg-warm-50 transition-all text-center"
+                >
+                  Claim Listing
+                </Link>
+                {space.featured_tier === "none" && (
+                  <Link
+                    href={`/pricing?space=${encodeURIComponent(space.slug)}`}
+                    className="px-5 py-2.5 rounded-xl bg-brand-500 text-white text-sm font-semibold hover:bg-brand-600 transition-all text-center"
+                  >
+                    Get Featured
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
 
